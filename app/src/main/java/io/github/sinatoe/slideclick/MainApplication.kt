@@ -2,7 +2,6 @@ package io.github.sinatoe.slideclick
 
 import android.app.Application
 import io.github.sinatoe.slideclick.clicker.clickerModule
-import io.github.sinatoe.slideclick.coroutines.coroutinesModule
 import io.github.sinatoe.slideclick.preferences.preferencesModule
 import io.github.sinatoe.slideclick.setup.setupModule
 import org.koin.android.ext.koin.androidContext
@@ -16,8 +15,8 @@ class MainApplication : Application() {
             androidContext(this@MainApplication)
             androidLogger()
             modules(
+                appModule,
                 clickerModule,
-                coroutinesModule,
                 preferencesModule,
                 setupModule,
             )
