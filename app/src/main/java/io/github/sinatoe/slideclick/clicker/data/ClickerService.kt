@@ -1,4 +1,4 @@
-package io.github.sinatoe.slideclick.data
+package io.github.sinatoe.slideclick.clicker.data
 
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
@@ -22,9 +22,9 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
 import io.github.sinatoe.slideclick.R
-import io.github.sinatoe.slideclick.domain.ClickerCommand
-import io.github.sinatoe.slideclick.domain.ClickerConnection
-import io.github.sinatoe.slideclick.domain.ClickerStatus
+import io.github.sinatoe.slideclick.clicker.domain.ClickerCommand
+import io.github.sinatoe.slideclick.clicker.domain.ClickerConnection
+import io.github.sinatoe.slideclick.clicker.domain.ClickerStatus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -35,10 +35,12 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
 
@@ -190,26 +192,36 @@ class ClickerService : Service(), ClickerConnection {
     }
 
     companion object {
-        fun connectionFlow(context: Context): Flow<ClickerConnection?> = callbackFlow {
-            val serviceConnection = object : ServiceConnection {
-                override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
-                    trySend((binder as LocalBinder).getService())
+        fun connectionFlow(
+            context: Context,
+            coroutineScope: CoroutineScope,
+        ): Flow<ClickerConnection?> {
+            val serviceFlow = callbackFlow {
+                val serviceConnection = object : ServiceConnection {
+                    override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
+                        trySend((binder as LocalBinder).getService())
+                    }
+
+                    override fun onServiceDisconnected(name: ComponentName?) {
+                        trySend(null)
+                    }
                 }
 
-                override fun onServiceDisconnected(name: ComponentName?) {
-                    trySend(null)
+                val intent = Intent(context, ClickerService::class.java)
+
+                ContextCompat.startForegroundService(context, intent)
+                context.bindService(intent, serviceConnection, BIND_AUTO_CREATE)
+
+                awaitClose {
+                    context.unbindService(serviceConnection)
+                    context.stopService(intent)
                 }
             }
 
-            val intent = Intent(context, ClickerService::class.java)
-
-            ContextCompat.startForegroundService(context, intent)
-            context.bindService(intent, serviceConnection, BIND_AUTO_CREATE)
-
-            awaitClose {
-                context.unbindService(serviceConnection)
-                context.stopService(intent)
-            }
+            return serviceFlow.shareIn(
+                scope = coroutineScope,
+                started = SharingStarted.WhileSubscribed(),
+            )
         }
     }
 }

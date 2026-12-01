@@ -1,0 +1,79 @@
+package io.github.sinatoe.slideclick.setup.ui
+
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.togetherWith
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.IntOffset
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.koin.androidx.compose.koinViewModel
+
+private enum class SetupStep {
+    Onboarding,
+    Permissions,
+    Done,
+}
+
+@Composable
+fun SetupGuard(
+    viewModel: SetupViewModel = koinViewModel(),
+    content: @Composable () -> Unit,
+) {
+    val context = LocalContext.current
+
+    val isOnboardingComplete by viewModel.isOnboardingComplete.collectAsStateWithLifecycle()
+    var isBluetoothPermissionGranted by remember {
+        mutableStateOf(
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+                    ContextCompat.checkSelfPermission(
+                        context,
+                        Manifest.permission.BLUETOOTH_CONNECT,
+                    ) == PackageManager.PERMISSION_GRANTED,
+        )
+    }
+
+    val currentStep = when {
+        !isOnboardingComplete -> SetupStep.Onboarding
+        !isBluetoothPermissionGranted -> SetupStep.Permissions
+        else -> SetupStep.Done
+    }
+
+    val spatialSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
+
+    AnimatedContent(
+        targetState = currentStep,
+        transitionSpec = {
+            slideIntoContainer(
+                towards = AnimatedContentTransitionScope.SlideDirection.Left,
+                animationSpec = spatialSpec,
+            ) togetherWith slideOutOfContainer(
+                towards = AnimatedContentTransitionScope.SlideDirection.Left,
+                animationSpec = spatialSpec,
+            )
+        },
+    ) { step ->
+        when (step) {
+            SetupStep.Onboarding -> {
+                OnboardingScreen(onContinue = viewModel::setOnboardingComplete)
+            }
+
+            SetupStep.Permissions -> {
+                PermissionsScreen(onBluetoothGranted = { isBluetoothPermissionGranted = true })
+            }
+
+            SetupStep.Done -> {
+                content()
+            }
+        }
+    }
+}

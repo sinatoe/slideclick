@@ -1,9 +1,7 @@
-package io.github.sinatoe.slideclick.domain
+package io.github.sinatoe.slideclick.clicker.domain
 
 sealed interface ClickerStatus {
     data object Disconnected : ClickerStatus
-
-    data object MissingPermission : ClickerStatus
 
     data class Connected(val deviceName: String) : ClickerStatus
 
