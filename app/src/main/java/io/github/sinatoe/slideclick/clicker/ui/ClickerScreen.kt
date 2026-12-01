@@ -1,14 +1,5 @@
-package io.github.sinatoe.slideclick.ui
+package io.github.sinatoe.slideclick.clicker.ui
 
-import android.Manifest
-import android.content.Intent
-import android.content.pm.PackageManager
-import android.net.Uri
-import android.os.Build
-import android.provider.Settings
-import androidx.activity.compose.LocalActivity
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -16,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Button
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconButton
@@ -31,15 +21,11 @@ import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.keepScreenOn
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
@@ -48,96 +34,22 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
-import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sinatoe.slideclick.R
-import io.github.sinatoe.slideclick.domain.ClickerCommand
-import io.github.sinatoe.slideclick.domain.ClickerStatus
+import io.github.sinatoe.slideclick.clicker.domain.ClickerCommand
+import io.github.sinatoe.slideclick.clicker.domain.ClickerStatus
+import io.github.sinatoe.slideclick.theme.ui.AppTheme
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun ClickerScreen(viewModel: ClickerViewModel = koinViewModel()) {
     val status by viewModel.status.collectAsStateWithLifecycle()
-
-    val context = LocalContext.current
-    val activity = LocalActivity.current
-
-    var showPermissionDenied by remember { mutableStateOf(false) }
-
-    val permissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions(),
-    ) { results ->
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-            return@rememberLauncherForActivityResult
-        }
-
-        val isGranted = results[Manifest.permission.BLUETOOTH_CONNECT] == true
-
-        if (isGranted) {
-            viewModel.notifyPermissionGranted()
-            return@rememberLauncherForActivityResult
-        }
-
-        val shouldShowRationale = activity?.let {
-            ActivityCompat.shouldShowRequestPermissionRationale(
-                it,
-                Manifest.permission.BLUETOOTH_CONNECT,
-            )
-        } ?: true
-
-        if (!shouldShowRationale) {
-            showPermissionDenied = true
-        }
-    }
-
-    if (status == ClickerStatus.MissingPermission) {
-        LifecycleResumeEffect(Unit) {
-            if (
-                Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
-                ContextCompat.checkSelfPermission(
-                    context,
-                    Manifest.permission.BLUETOOTH_CONNECT,
-                ) == PackageManager.PERMISSION_GRANTED
-            ) {
-                viewModel.notifyPermissionGranted()
-            }
-
-            onPauseOrDispose { }
-        }
-
-        if (showPermissionDenied) {
-            PermissionDeniedDialog(
-                onDismiss = { showPermissionDenied = false },
-                onOpenSettings = {
-                    showPermissionDenied = false
-                    context.startActivity(
-                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                            data = Uri.fromParts("package", context.packageName, null)
-                        },
-                    )
-                },
-            )
-        }
-    }
+    val keepScreenOn by viewModel.keepScreenOn.collectAsStateWithLifecycle()
 
     ClickerScreenContent(
         status = status,
-        onRequestPermission = {
-            permissionLauncher.launch(
-                buildList {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                        add(Manifest.permission.BLUETOOTH_CONNECT)
-                    }
-
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        add(Manifest.permission.POST_NOTIFICATIONS)
-                    }
-                }.toTypedArray(),
-            )
-        },
         onSendCommand = viewModel::sendCommand,
+        modifier = if (keepScreenOn) Modifier.keepScreenOn() else Modifier,
     )
 }
 
@@ -145,15 +57,14 @@ fun ClickerScreen(viewModel: ClickerViewModel = koinViewModel()) {
 @Composable
 private fun ClickerScreenContent(
     status: ClickerStatus,
-    onRequestPermission: () -> Unit,
     onSendCommand: (ClickerCommand) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val haptic = LocalHapticFeedback.current
-
     val isConnected = status is ClickerStatus.Connected
 
     Scaffold(
-        modifier = if (isConnected) Modifier.keepScreenOn() else Modifier,
+        modifier = modifier,
         topBar = {
             CenterAlignedTopAppBar(
                 title = {
@@ -178,14 +89,6 @@ private fun ClickerScreenContent(
                         Triple(
                             R.drawable.ic_devices_outlined,
                             R.string.clicker_status_disconnected,
-                            emptyArray(),
-                        )
-                    }
-
-                    ClickerStatus.MissingPermission -> {
-                        Triple(
-                            R.drawable.ic_security,
-                            R.string.clicker_status_permission_needed,
                             emptyArray(),
                         )
                     }
@@ -234,14 +137,6 @@ private fun ClickerScreenContent(
                     text = stringResource(textId, *textArgs),
                     textAlign = TextAlign.Center,
                 )
-
-                if (status == ClickerStatus.MissingPermission) {
-                    Button(
-                        onClick = onRequestPermission,
-                    ) {
-                        Text(text = stringResource(R.string.clicker_btn_grant))
-                    }
-                }
             }
 
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
@@ -301,7 +196,6 @@ private fun ClickerScreenPreview() {
     AppTheme {
         ClickerScreenContent(
             status = ClickerStatus.Connected("Alice's PC"),
-            onRequestPermission = {},
             onSendCommand = {},
         )
     }

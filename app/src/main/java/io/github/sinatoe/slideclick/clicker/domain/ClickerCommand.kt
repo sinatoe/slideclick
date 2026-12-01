@@ -1,4 +1,4 @@
-package io.github.sinatoe.slideclick.domain
+package io.github.sinatoe.slideclick.clicker.domain
 
 enum class ClickerCommand {
     BACK,
