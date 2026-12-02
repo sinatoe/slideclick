@@ -29,12 +29,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
+import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import io.github.sinatoe.slideclick.theme.ui.AppTheme
 
 @Composable
-fun PermissionsScreen(onBluetoothGranted: () -> Unit) {
+fun PermissionsStep(onBluetoothGranted: () -> Unit) {
     val context = LocalContext.current
     val activity = LocalActivity.current
 
@@ -65,12 +67,9 @@ fun PermissionsScreen(onBluetoothGranted: () -> Unit) {
         showDeniedDialog = !shouldShowRationale
     }
 
-    PermissionsScreenContent(
+    PermissionsStepContent(
         requestsNotifications = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU,
         showDeniedDialog = showDeniedDialog,
-        onDismissDeniedDialog = {
-            showDeniedDialog = false
-        },
         onRequestGrant = {
             permissionLauncher.launch(
                 buildList {
@@ -91,11 +90,12 @@ fun PermissionsScreen(onBluetoothGranted: () -> Unit) {
                 },
             )
         },
+        onDismissDeniedDialog = { showDeniedDialog = false },
     )
 }
 
 @Composable
-private fun PermissionsScreenContent(
+private fun PermissionsStepContent(
     requestsNotifications: Boolean,
     showDeniedDialog: Boolean,
     onRequestGrant: () -> Unit,
@@ -172,13 +172,19 @@ private fun PermissionsScreenContent(
     }
 }
 
+private class ShowDeniedDialogPreviewProvider : PreviewParameterProvider<Boolean> {
+    override val values: Sequence<Boolean> = sequenceOf(false, true)
+}
+
 @Preview
 @Composable
-private fun PermissionsScreenPreview() {
+private fun PermissionsStepPreview(
+    @PreviewParameter(ShowDeniedDialogPreviewProvider::class) showDeniedDialog: Boolean,
+) {
     AppTheme {
-        PermissionsScreenContent(
+        PermissionsStepContent(
             requestsNotifications = true,
-            showDeniedDialog = false,
+            showDeniedDialog = showDeniedDialog,
             onRequestGrant = {},
             onOpenSettings = {},
             onDismissDeniedDialog = {},

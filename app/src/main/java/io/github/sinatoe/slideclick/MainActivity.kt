@@ -12,7 +12,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sinatoe.slideclick.clicker.ui.ClickerScreen
 import io.github.sinatoe.slideclick.preferences.domain.PreferencesRepository
-import io.github.sinatoe.slideclick.setup.ui.SetupGuard
+import io.github.sinatoe.slideclick.setup.ui.SetupFlow
 import io.github.sinatoe.slideclick.theme.ui.AppTheme
 import org.koin.android.ext.android.inject
 
@@ -35,7 +35,7 @@ class MainActivity : ComponentActivity() {
                 SideEffect { keepSplashScreen = false }
 
                 AppTheme {
-                    SetupGuard {
+                    SetupFlow {
                         ClickerScreen()
                     }
                 }
