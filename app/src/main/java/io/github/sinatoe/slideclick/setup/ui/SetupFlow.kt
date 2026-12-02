@@ -25,7 +25,7 @@ private enum class SetupStep {
 }
 
 @Composable
-fun SetupGuard(
+fun SetupFlow(
     viewModel: SetupViewModel = koinViewModel(),
     content: @Composable () -> Unit,
 ) {
@@ -64,11 +64,11 @@ fun SetupGuard(
     ) { step ->
         when (step) {
             SetupStep.Onboarding -> {
-                OnboardingScreen(onContinue = viewModel::setOnboardingComplete)
+                OnboardingStep(onContinue = viewModel::setOnboardingComplete)
             }
 
             SetupStep.Permissions -> {
-                PermissionsScreen(onBluetoothGranted = { isBluetoothPermissionGranted = true })
+                PermissionsStep(onBluetoothGranted = { isBluetoothPermissionGranted = true })
             }
 
             SetupStep.Done -> {

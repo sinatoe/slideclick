@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.dp
 import io.github.sinatoe.slideclick.theme.ui.AppTheme
 
 @Composable
-fun OnboardingScreen(onContinue: () -> Unit) {
+fun OnboardingStep(onContinue: () -> Unit) {
     Scaffold { contentPadding ->
         Column(
             modifier = Modifier
@@ -56,8 +56,8 @@ fun OnboardingScreen(onContinue: () -> Unit) {
 
 @Preview
 @Composable
-private fun OnboardingScreenPreview() {
+private fun OnboardingStepPreview() {
     AppTheme {
-        OnboardingScreen(onContinue = {})
+        OnboardingStep(onContinue = {})
     }
 }
