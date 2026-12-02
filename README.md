@@ -20,6 +20,6 @@ You can download the APK from the [Releases](https://github.com/sinatoe/slidecli
 
 ## License
 
-This project is distributed under the GPL-3.0 license.
+This project is distributed under the MIT license.
 
 See the [LICENSE](./LICENSE) for more details.
