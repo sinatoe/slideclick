@@ -78,7 +78,6 @@ fun PermissionsStep(onBluetoothGranted: () -> Unit) {
 
     PermissionsStepContent(
         requestsNotifications = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU,
-        showDeniedDialog = showDeniedDialog,
         onRequestGrant = {
             permissionLauncher.launch(
                 buildList {
@@ -92,25 +91,27 @@ fun PermissionsStep(onBluetoothGranted: () -> Unit) {
                 }.toTypedArray(),
             )
         },
-        onOpenSettings = {
-            context.startActivity(
-                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                    data = Uri.fromParts("package", context.packageName, null)
-                },
-            )
-        },
-        onDismissDeniedDialog = { showDeniedDialog = false },
     )
+
+    if (showDeniedDialog) {
+        PermissionDeniedDialog(
+            onDismissRequest = { showDeniedDialog = false },
+            onOpenSettings = {
+                context.startActivity(
+                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                        data = Uri.fromParts("package", context.packageName, null)
+                    },
+                )
+            },
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun PermissionsStepContent(
     requestsNotifications: Boolean,
-    showDeniedDialog: Boolean,
     onRequestGrant: () -> Unit,
-    onOpenSettings: () -> Unit,
-    onDismissDeniedDialog: () -> Unit,
 ) {
     Scaffold { contentPadding ->
         Column(
@@ -120,7 +121,7 @@ private fun PermissionsStepContent(
                 .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Spacer(Modifier.weight(1f))
+            Spacer(modifier = Modifier.weight(1f))
 
             Icon(
                 painter = painterResource(R.drawable.ic_security),
@@ -158,7 +159,7 @@ private fun PermissionsStepContent(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            Spacer(Modifier.weight(1f))
+            Spacer(modifier = Modifier.weight(1f))
 
             Button(
                 onClick = onRequestGrant,
@@ -168,51 +169,61 @@ private fun PermissionsStepContent(
             }
         }
     }
-
-    if (showDeniedDialog) {
-        AlertDialog(
-            onDismissRequest = onDismissDeniedDialog,
-            title = {
-                Text(text = "Permission denied")
-            },
-            text = {
-                Text(text = "Allow Nearby devices in settings to continue.")
-            },
-            dismissButton = {
-                TextButton(onClick = onDismissDeniedDialog) {
-                    Text(text = "Cancel")
-                }
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        onOpenSettings()
-                        onDismissDeniedDialog()
-                    },
-                ) {
-                    Text(text = "Open settings")
-                }
-            },
-        )
-    }
 }
 
-private class ShowDeniedDialogPreviewProvider : PreviewParameterProvider<Boolean> {
+@Composable
+private fun PermissionDeniedDialog(
+    onDismissRequest: () -> Unit,
+    onOpenSettings: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismissRequest,
+        title = { Text(text = "Permission denied") },
+        text = { Text(text = "Allow Nearby devices in settings to continue.") },
+        dismissButton = {
+            TextButton(onClick = onDismissRequest) {
+                Text(text = "Cancel")
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    onOpenSettings()
+                    onDismissRequest()
+                },
+            ) {
+                Text(text = "Open settings")
+            }
+        },
+    )
+}
+
+private class ShowDialogPreviewProvider : PreviewParameterProvider<Boolean> {
     override val values: Sequence<Boolean> = sequenceOf(false, true)
+
+    override fun getDisplayName(index: Int): String? = when (index) {
+        0 -> "Default"
+        1 -> "With dialog"
+        else -> null
+    }
 }
 
 @Preview
 @Composable
 private fun PermissionsStepPreview(
-    @PreviewParameter(ShowDeniedDialogPreviewProvider::class) showDeniedDialog: Boolean,
+    @PreviewParameter(ShowDialogPreviewProvider::class) showDialog: Boolean,
 ) {
     AppTheme {
         PermissionsStepContent(
             requestsNotifications = true,
-            showDeniedDialog = showDeniedDialog,
             onRequestGrant = {},
-            onOpenSettings = {},
-            onDismissDeniedDialog = {},
         )
+
+        if (showDialog) {
+            PermissionDeniedDialog(
+                onDismissRequest = {},
+                onOpenSettings = {},
+            )
+        }
     }
 }

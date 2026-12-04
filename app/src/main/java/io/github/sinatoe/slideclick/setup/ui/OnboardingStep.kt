@@ -99,7 +99,7 @@ private fun OnboardingFeatureRow(
             modifier = Modifier
                 .background(
                     color = MaterialTheme.colorScheme.secondaryContainer,
-                    shape = MaterialShapes.Clover4Leaf.toShape(),
+                    shape = MaterialShapes.Cookie6Sided.toShape(),
                 )
                 .padding(16.dp)
                 .size(32.dp),
