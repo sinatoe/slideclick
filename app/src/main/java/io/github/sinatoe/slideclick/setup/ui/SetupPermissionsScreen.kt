@@ -45,7 +45,7 @@ import io.github.sinatoe.slideclick.R
 import io.github.sinatoe.slideclick.theme.ui.AppTheme
 
 @Composable
-fun PermissionsStep(onBluetoothGranted: () -> Unit) {
+fun SetupPermissionsScreen(onBluetoothGranted: () -> Unit) {
     val context = LocalContext.current
     val activity = LocalActivity.current
 
@@ -76,7 +76,7 @@ fun PermissionsStep(onBluetoothGranted: () -> Unit) {
         showDeniedDialog = !shouldShowRationale
     }
 
-    PermissionsStepContent(
+    SetupPermissionsScreenContent(
         requestsNotifications = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU,
         onRequestGrant = {
             permissionLauncher.launch(
@@ -109,7 +109,7 @@ fun PermissionsStep(onBluetoothGranted: () -> Unit) {
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun PermissionsStepContent(
+private fun SetupPermissionsScreenContent(
     requestsNotifications: Boolean,
     onRequestGrant: () -> Unit,
 ) {
@@ -210,11 +210,11 @@ private class ShowDialogPreviewProvider : PreviewParameterProvider<Boolean> {
 
 @Preview
 @Composable
-private fun PermissionsStepPreview(
+private fun SetupPermissionsScreenPreview(
     @PreviewParameter(ShowDialogPreviewProvider::class) showDialog: Boolean,
 ) {
     AppTheme {
-        PermissionsStepContent(
+        SetupPermissionsScreenContent(
             requestsNotifications = true,
             onRequestGrant = {},
         )

@@ -22,10 +22,11 @@
         android:name=".MainApplication"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
-        android:theme="@style/Theme.App.Starting">
+        android:theme="@style/Theme.App">
         <activity
             android:name=".MainActivity"
-            android:exported="true">
+            android:exported="true"
+            android:theme="@style/Theme.App.Starting">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -34,7 +35,7 @@
         </activity>
 
         <service
-            android:name="io.github.sinatoe.slideclick.clicker.data.ClickerService"
+            android:name="io.github.sinatoe.slideclick.remote.data.RemoteConnectionService"
             android:foregroundServiceType="connectedDevice" />
     </application>
 

@@ -16,20 +16,19 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntOffset
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.sinatoe.slideclick.remote.ui.RemoteNavigation
 import org.koin.androidx.compose.koinViewModel
 
-private enum class SetupStep {
+private enum class SetupScreen {
     Onboarding,
     Permissions,
     Done,
 }
 
 @Composable
-fun SetupFlow(
-    viewModel: SetupViewModel = koinViewModel(),
-    content: @Composable () -> Unit,
-) {
+fun SetupNavigation(viewModel: SetupViewModel = koinViewModel()) {
     val context = LocalContext.current
+    val slideAnimationSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
 
     val isOnboardingComplete by viewModel.isOnboardingComplete.collectAsStateWithLifecycle()
     var isBluetoothPermissionGranted by remember {
@@ -42,37 +41,35 @@ fun SetupFlow(
         )
     }
 
-    val currentStep = when {
-        !isOnboardingComplete -> SetupStep.Onboarding
-        !isBluetoothPermissionGranted -> SetupStep.Permissions
-        else -> SetupStep.Done
+    val currentScreen = when {
+        !isOnboardingComplete -> SetupScreen.Onboarding
+        !isBluetoothPermissionGranted -> SetupScreen.Permissions
+        else -> SetupScreen.Done
     }
 
-    val spatialSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
-
     AnimatedContent(
-        targetState = currentStep,
+        targetState = currentScreen,
         transitionSpec = {
             slideIntoContainer(
                 towards = AnimatedContentTransitionScope.SlideDirection.Left,
-                animationSpec = spatialSpec,
+                animationSpec = slideAnimationSpec,
             ) togetherWith slideOutOfContainer(
                 towards = AnimatedContentTransitionScope.SlideDirection.Left,
-                animationSpec = spatialSpec,
+                animationSpec = slideAnimationSpec,
             )
         },
-    ) { step ->
-        when (step) {
-            SetupStep.Onboarding -> {
-                OnboardingStep(onContinue = viewModel::setOnboardingComplete)
+    ) { screen ->
+        when (screen) {
+            SetupScreen.Onboarding -> {
+                SetupOnboardingScreen(onContinue = viewModel::setOnboardingComplete)
             }
 
-            SetupStep.Permissions -> {
-                PermissionsStep(onBluetoothGranted = { isBluetoothPermissionGranted = true })
+            SetupScreen.Permissions -> {
+                SetupPermissionsScreen(onBluetoothGranted = { isBluetoothPermissionGranted = true })
             }
 
-            SetupStep.Done -> {
-                content()
+            SetupScreen.Done -> {
+                RemoteNavigation()
             }
         }
     }

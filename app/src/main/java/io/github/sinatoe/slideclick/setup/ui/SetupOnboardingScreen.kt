@@ -29,7 +29,7 @@ import io.github.sinatoe.slideclick.R
 import io.github.sinatoe.slideclick.theme.ui.AppTheme
 
 @Composable
-fun OnboardingStep(onContinue: () -> Unit) {
+fun SetupOnboardingScreen(onContinue: () -> Unit) {
     Scaffold { contentPadding ->
         Column(
             modifier = Modifier
@@ -127,8 +127,8 @@ private fun OnboardingFeatureRow(
 
 @Preview
 @Composable
-private fun OnboardingStepPreview() {
+private fun SetupOnboardingScreenPreview() {
     AppTheme {
-        OnboardingStep(onContinue = {})
+        SetupOnboardingScreen(onContinue = {})
     }
 }
