@@ -76,6 +76,7 @@ fun RemoteControlsScreen(
                 onCheckedChange = { checked ->
                     if (checked) onStart() else onStop()
                 },
+                enabled = status != RemoteStatus.BluetoothUnsupported,
                 modifier = Modifier.size(IconButtonDefaults.mediumContainerSize()),
                 shapes = IconButtonDefaults.toggleableShapes(
                     shape = IconButtonDefaults.mediumRoundShape,
@@ -94,6 +95,7 @@ fun RemoteControlsScreen(
 
             Text(
                 text = when (status) {
+                    RemoteStatus.BluetoothUnsupported -> "Remote is unavailable"
                     RemoteStatus.Off -> "Remote is off"
                     RemoteStatus.Waiting -> "Waiting for a device"
                     is RemoteStatus.Connected if (status.deviceName == null) -> "Connected"
@@ -107,6 +109,7 @@ fun RemoteControlsScreen(
 
             Text(
                 text = when (status) {
+                    RemoteStatus.BluetoothUnsupported -> "This device doesn’t support Bluetooth"
                     RemoteStatus.Off -> "Start when you’re ready to connect"
                     RemoteStatus.Waiting -> "Connect via Bluetooth with your computer"
                     is RemoteStatus.Connected -> "Remote input is active"

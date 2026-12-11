@@ -81,9 +81,6 @@ private val KeyboardDescriptor = intArrayOf(
 
 @SuppressLint("MissingPermission")
 class RemoteConnectionService : LifecycleService() {
-    private val bluetoothAdapter: BluetoothAdapter? by lazy {
-        getSystemService<BluetoothManager>()?.adapter
-    }
     private val bridge by inject<RemoteConnectionBridge>()
 
     override fun onCreate() {
@@ -97,9 +94,13 @@ class RemoteConnectionService : LifecycleService() {
 
         getSystemService<NotificationManager>()?.createNotificationChannel(channel)
 
+        val adapter = checkNotNull(getSystemService<BluetoothManager>()?.adapter) {
+            "RemoteConnectionService started without Bluetooth support"
+        }
+
         lifecycleScope.launch {
             try {
-                (bluetoothAdapter ?: return@launch).hidConnectionFlow(applicationContext)
+                adapter.hidConnectionFlow(applicationContext)
                     .onEach { connection ->
                         bridge.status.value = if (connection == null) {
                             RemoteStatus.Waiting
@@ -123,11 +124,6 @@ class RemoteConnectionService : LifecycleService() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
-
-        if (bluetoothAdapter == null) {
-            stopSelf()
-            return START_NOT_STICKY
-        }
 
         val contentPendingIntent = PendingIntent.getActivity(
             this,
