@@ -36,6 +36,8 @@ import org.koin.android.ext.android.inject
 private const val NotificationChannelId = "connection_service"
 private const val NotificationId = 1001
 
+private const val ActionStop = "io.github.sinatoe.slideclick.ACTION_STOP"
+
 private const val SdpName = "Slideclick"
 private const val SdpDescription = "Virtual keyboard"
 private const val SdpProvider = "Android"
@@ -125,10 +127,25 @@ class RemoteConnectionService : LifecycleService() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
 
+        if (intent?.action == ActionStop) {
+            stopForeground(STOP_FOREGROUND_REMOVE)
+            stopSelf()
+            return START_NOT_STICKY
+        }
+
         val contentPendingIntent = PendingIntent.getActivity(
             this,
             0,
             packageManager.getLaunchIntentForPackage(packageName),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+
+        val stopPendingIntent = PendingIntent.getService(
+            this,
+            1,
+            Intent(this, RemoteConnectionService::class.java).apply {
+                action = ActionStop
+            },
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
@@ -137,6 +154,7 @@ class RemoteConnectionService : LifecycleService() {
             .setSmallIcon(R.drawable.ic_notification_small)
             .setOngoing(true)
             .setContentIntent(contentPendingIntent)
+            .addAction(0, "Stop", stopPendingIntent)
             .build()
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
