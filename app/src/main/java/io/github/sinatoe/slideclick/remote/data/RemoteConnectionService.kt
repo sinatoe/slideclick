@@ -28,7 +28,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
@@ -83,10 +82,38 @@ private val KeyboardDescriptor = intArrayOf(
 
 @SuppressLint("MissingPermission")
 class RemoteConnectionService : LifecycleService() {
-    private val bridge by inject<RemoteConnectionBridge>()
+    private val connection by inject<AndroidRemoteConnection>()
 
     override fun onCreate() {
         super.onCreate()
+
+        val adapter = checkNotNull(getSystemService<BluetoothManager>()?.adapter) {
+            "RemoteConnectionService started without Bluetooth support"
+        }
+
+        lifecycleScope.launch {
+            try {
+                adapter.hidSessionFlow(applicationContext)
+                    .onEach { session ->
+                        connection.setStatus(
+                            if (session == null) {
+                                RemoteStatus.Waiting
+                            } else {
+                                val [_, device] = session
+                                RemoteStatus.Connected(device.name)
+                            },
+                        )
+                    }
+                    .collectLatest { session ->
+                        if (session != null) {
+                            val [proxy, device] = session
+                            connection.commands.collectAsHidReports(proxy, device)
+                        }
+                    }
+            } finally {
+                connection.setStatus(RemoteStatus.Off)
+            }
+        }
 
         val channel = NotificationChannel(
             NotificationChannelId,
@@ -95,33 +122,6 @@ class RemoteConnectionService : LifecycleService() {
         )
 
         getSystemService<NotificationManager>()?.createNotificationChannel(channel)
-
-        val adapter = checkNotNull(getSystemService<BluetoothManager>()?.adapter) {
-            "RemoteConnectionService started without Bluetooth support"
-        }
-
-        lifecycleScope.launch {
-            try {
-                adapter.hidConnectionFlow(applicationContext)
-                    .onEach { connection ->
-                        bridge.status.value = if (connection == null) {
-                            RemoteStatus.Waiting
-                        } else {
-                            val [_, device] = connection
-                            RemoteStatus.Connected(device.name)
-                        }
-                    }
-                    .collectLatest { connection ->
-                        if (connection != null) {
-                            val [proxy, device] = connection
-                            bridge.commandChannel.receiveAsFlow()
-                                .collectAsHidReports(proxy, device)
-                        }
-                    }
-            } finally {
-                bridge.status.value = RemoteStatus.Off
-            }
-        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -178,7 +178,7 @@ class RemoteConnectionService : LifecycleService() {
 }
 
 @SuppressLint("MissingPermission")
-private fun BluetoothAdapter.hidConnectionFlow(
+private fun BluetoothAdapter.hidSessionFlow(
     context: Context,
 ): Flow<Pair<BluetoothHidDevice, BluetoothDevice>?> = callbackFlow {
     trySend(null)

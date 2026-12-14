@@ -5,16 +5,20 @@ import android.content.Intent
 import io.github.sinatoe.slideclick.remote.domain.RemoteCommand
 import io.github.sinatoe.slideclick.remote.domain.RemoteConnection
 import io.github.sinatoe.slideclick.remote.domain.RemoteStatus
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-class RemoteConnectionImpl(
-    private val context: Context,
-    private val bridge: RemoteConnectionBridge,
-) : RemoteConnection {
+class AndroidRemoteConnection(private val context: Context) : RemoteConnection {
     private val intent = Intent(context, RemoteConnectionService::class.java)
 
-    override val status: StateFlow<RemoteStatus> = bridge.status.asStateFlow()
+    private val _status = MutableStateFlow<RemoteStatus>(RemoteStatus.Off)
+    override val status: StateFlow<RemoteStatus> = _status.asStateFlow()
+
+    private val _commands = MutableSharedFlow<RemoteCommand>(extraBufferCapacity = 16)
+    val commands = _commands.asSharedFlow()
 
     override fun start() {
         context.startForegroundService(intent)
@@ -24,7 +28,11 @@ class RemoteConnectionImpl(
         context.stopService(intent)
     }
 
+    fun setStatus(status: RemoteStatus) {
+        _status.value = status
+    }
+
     override fun sendCommand(command: RemoteCommand) {
-        bridge.commandChannel.trySend(command)
+        _commands.tryEmit(command)
     }
 }
