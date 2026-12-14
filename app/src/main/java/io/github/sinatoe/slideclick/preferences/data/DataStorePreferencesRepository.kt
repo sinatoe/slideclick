@@ -59,8 +59,8 @@ class DataStorePreferencesRepository(
         coroutineScope.launch {
             context.preferencesDataStore.data
                 .map { it.toPreferences() }
-                .collect { prefs ->
-                    _data.value = prefs
+                .collect { preferences ->
+                    _data.value = preferences
                     _isReady.value = true
                 }
         }
