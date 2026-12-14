@@ -17,9 +17,6 @@ class RemoteConnectionImpl(
     override val status: StateFlow<RemoteStatus> = bridge.status.asStateFlow()
 
     override fun start() {
-        if (status.value == RemoteStatus.BluetoothUnsupported) {
-            return
-        }
         context.startForegroundService(intent)
     }
 

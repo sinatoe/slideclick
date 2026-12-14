@@ -21,10 +21,10 @@ private enum class RemoteScreen {
 
 @Composable
 fun RemoteNavigation(viewModel: RemoteViewModel = koinViewModel()) {
-    val status by viewModel.status.collectAsStateWithLifecycle()
-    val slideAnimationSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
-
+    val controlsState by viewModel.controlsState.collectAsStateWithLifecycle()
+    val settingsState by viewModel.settingsState.collectAsStateWithLifecycle()
     var currentScreen by rememberSaveable { mutableStateOf(RemoteScreen.Controls) }
+    val slideAnimationSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
 
     BackHandler(enabled = currentScreen == RemoteScreen.Settings) {
         currentScreen = RemoteScreen.Controls
@@ -51,16 +51,18 @@ fun RemoteNavigation(viewModel: RemoteViewModel = koinViewModel()) {
         when (screen) {
             RemoteScreen.Controls -> {
                 RemoteControlsScreen(
-                    status = status,
+                    state = controlsState,
+                    onAction = viewModel::handleControlsAction,
                     onNavigateToSettings = { currentScreen = RemoteScreen.Settings },
-                    onStart = viewModel::start,
-                    onStop = viewModel::stop,
-                    onSendCommand = viewModel::sendCommand,
                 )
             }
 
             RemoteScreen.Settings -> {
-                RemoteSettingsScreen(onNavigateBack = { currentScreen = RemoteScreen.Controls })
+                RemoteSettingsScreen(
+                    state = settingsState,
+                    onAction = viewModel::handleSettingsAction,
+                    onNavigateBack = { currentScreen = RemoteScreen.Controls },
+                )
             }
         }
     }

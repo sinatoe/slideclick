@@ -1,5 +1,8 @@
 package io.github.sinatoe.slideclick.remote.ui
 
+import android.view.KeyEvent
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,11 +25,19 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -34,22 +45,68 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.core.view.ViewCompat
 import io.github.sinatoe.slideclick.R
 import io.github.sinatoe.slideclick.remote.domain.RemoteCommand
 import io.github.sinatoe.slideclick.remote.domain.RemoteStatus
 import io.github.sinatoe.slideclick.theme.ui.AppTheme
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun RemoteControlsScreen(
-    status: RemoteStatus,
+    state: RemoteControlsState,
+    onAction: (RemoteControlsAction) -> Unit,
     onNavigateToSettings: () -> Unit,
-    onStart: () -> Unit,
-    onStop: () -> Unit,
-    onSendCommand: (RemoteCommand) -> Unit,
 ) {
+    val view = LocalView.current
     val hapticFeedback = LocalHapticFeedback.current
+    val currentOnAction by rememberUpdatedState(onAction)
+    val scope = rememberCoroutineScope()
+    val previousInteractionSource = remember { MutableInteractionSource() }
+    val nextInteractionSource = remember { MutableInteractionSource() }
+
+    if (state.interceptVolumeKeys) {
+        DisposableEffect(Unit) {
+            val listener = ViewCompat.OnUnhandledKeyEventListenerCompat { _, event ->
+                val [command, interactionSource] = when (event.keyCode) {
+                    KeyEvent.KEYCODE_VOLUME_UP -> {
+                        RemoteCommand.PreviousSlide to previousInteractionSource
+                    }
+
+                    KeyEvent.KEYCODE_VOLUME_DOWN -> {
+                        RemoteCommand.NextSlide to nextInteractionSource
+                    }
+
+                    else -> return@OnUnhandledKeyEventListenerCompat false
+                }
+
+                if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+                    currentOnAction(RemoteControlsAction.SendCommand(command))
+                    scope.launch {
+                        val press = PressInteraction.Press(pressPosition = Offset.Unspecified)
+                        interactionSource.emit(press)
+                        delay(150.milliseconds)
+                        interactionSource.emit(PressInteraction.Release(press))
+                    }
+                }
+
+                true
+            }
+
+            ViewCompat.addOnUnhandledKeyEventListener(view, listener)
+
+            onDispose {
+                ViewCompat.removeOnUnhandledKeyEventListener(view, listener)
+            }
+        }
+    }
 
     Scaffold(
+        modifier = Modifier.then(
+            if (state.status is RemoteStatus.Connected) Modifier.keepScreenOn() else Modifier,
+        ),
         topBar = {
             CenterAlignedTopAppBar(
                 title = { Text(text = "Slideclick") },
@@ -72,11 +129,16 @@ fun RemoteControlsScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             IconToggleButton(
-                checked = status is RemoteStatus.Active,
+                checked = state.status is RemoteStatus.Active,
                 onCheckedChange = { checked ->
-                    if (checked) onStart() else onStop()
+                    onAction(
+                        if (checked) {
+                            RemoteControlsAction.StartConnection
+                        } else {
+                            RemoteControlsAction.StopConnection
+                        },
+                    )
                 },
-                enabled = status != RemoteStatus.BluetoothUnsupported,
                 modifier = Modifier.size(IconButtonDefaults.mediumContainerSize()),
                 shapes = IconButtonDefaults.toggleableShapes(
                     shape = IconButtonDefaults.mediumRoundShape,
@@ -94,8 +156,7 @@ fun RemoteControlsScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             Text(
-                text = when (status) {
-                    RemoteStatus.BluetoothUnsupported -> "Remote is unavailable"
+                text = when (val status = state.status) {
                     RemoteStatus.Off -> "Remote is off"
                     RemoteStatus.Waiting -> "Waiting for a device"
                     is RemoteStatus.Connected if (status.deviceName == null) -> "Connected"
@@ -108,8 +169,7 @@ fun RemoteControlsScreen(
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
-                text = when (status) {
-                    RemoteStatus.BluetoothUnsupported -> "This device doesn’t support Bluetooth"
+                text = when (state.status) {
                     RemoteStatus.Off -> "Start when you’re ready to connect"
                     RemoteStatus.Waiting -> "Connect via Bluetooth with your computer"
                     is RemoteStatus.Connected -> "Remote input is active"
@@ -121,7 +181,10 @@ fun RemoteControlsScreen(
 
             Spacer(modifier = Modifier.weight(1f))
 
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            CompositionLocalProvider(
+                LocalLayoutDirection provides
+                        if (state.leftHandedLayout) LayoutDirection.Rtl else LayoutDirection.Ltr,
+            ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -129,14 +192,15 @@ fun RemoteControlsScreen(
                     FilledTonalIconButton(
                         onClick = {
                             hapticFeedback.performHapticFeedback(HapticFeedbackType.VirtualKey)
-                            onSendCommand(RemoteCommand.PreviousSlide)
+                            onAction(RemoteControlsAction.SendCommand(RemoteCommand.PreviousSlide))
                         },
-                        enabled = status is RemoteStatus.Connected,
+                        enabled = state.status is RemoteStatus.Connected,
                         modifier = Modifier.size(
                             IconButtonDefaults.extraLargeContainerSize(
                                 IconButtonDefaults.IconButtonWidthOption.Narrow,
                             ),
                         ),
+                        interactionSource = previousInteractionSource,
                         shapes = IconButtonShapes(
                             shape = IconButtonDefaults.extraLargeRoundShape,
                             pressedShape = IconButtonDefaults.extraLargePressedShape,
@@ -152,14 +216,15 @@ fun RemoteControlsScreen(
                     FilledIconButton(
                         onClick = {
                             hapticFeedback.performHapticFeedback(HapticFeedbackType.VirtualKey)
-                            onSendCommand(RemoteCommand.NextSlide)
+                            onAction(RemoteControlsAction.SendCommand(RemoteCommand.NextSlide))
                         },
-                        enabled = status is RemoteStatus.Connected,
+                        enabled = state.status is RemoteStatus.Connected,
                         modifier = Modifier.size(
                             IconButtonDefaults.extraLargeContainerSize(
                                 IconButtonDefaults.IconButtonWidthOption.Wide,
                             ),
                         ),
+                        interactionSource = nextInteractionSource,
                         shapes = IconButtonShapes(
                             shape = IconButtonDefaults.extraLargeRoundShape,
                             pressedShape = IconButtonDefaults.extraLargePressedShape,
@@ -199,11 +264,29 @@ private fun RemoteControlsScreenPreview(
 ) {
     AppTheme {
         RemoteControlsScreen(
-            status = status,
+            state = RemoteControlsState(
+                status = status,
+                interceptVolumeKeys = false,
+                leftHandedLayout = false,
+            ),
+            onAction = {},
             onNavigateToSettings = {},
-            onStart = {},
-            onStop = {},
-            onSendCommand = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun RemoteControlsScreenLeftHandedPreview() {
+    AppTheme {
+        RemoteControlsScreen(
+            state = RemoteControlsState(
+                status = RemoteStatus.Connected(deviceName = "Alice's PC"),
+                interceptVolumeKeys = false,
+                leftHandedLayout = true,
+            ),
+            onAction = {},
+            onNavigateToSettings = {},
         )
     }
 }

@@ -19,7 +19,7 @@ class SetupViewModel(private val preferencesRepository: PreferencesRepository) :
             initialValue = preferencesRepository.data.value.isOnboardingComplete,
         )
 
-    fun setOnboardingComplete() {
+    fun completeOnboarding() {
         viewModelScope.launch {
             preferencesRepository.update { it.copy(isOnboardingComplete = true) }
         }

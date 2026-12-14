@@ -11,15 +11,19 @@ data class PreferencesProto(
     @ProtoNumber(1)
     val isOnboardingComplete: Boolean = Preferences.Default.isOnboardingComplete,
     @ProtoNumber(2)
-    val keepScreenOn: Boolean = Preferences.Default.keepScreenOn,
+    val useVolumeButtons: Boolean = Preferences.Default.useVolumeButtons,
+    @ProtoNumber(3)
+    val leftHandedLayout: Boolean = Preferences.Default.leftHandedLayout,
 ) {
     fun toPreferences() = Preferences(
         isOnboardingComplete = isOnboardingComplete,
-        keepScreenOn = keepScreenOn,
+        useVolumeButtons = useVolumeButtons,
+        leftHandedLayout = leftHandedLayout,
     )
 }
 
 fun Preferences.toPreferencesProto() = PreferencesProto(
     isOnboardingComplete = isOnboardingComplete,
-    keepScreenOn = keepScreenOn,
+    useVolumeButtons = useVolumeButtons,
+    leftHandedLayout = leftHandedLayout,
 )

@@ -2,12 +2,14 @@ package io.github.sinatoe.slideclick.preferences.domain
 
 data class Preferences(
     val isOnboardingComplete: Boolean,
-    val keepScreenOn: Boolean,
+    val useVolumeButtons: Boolean,
+    val leftHandedLayout: Boolean,
 ) {
     companion object {
         val Default = Preferences(
             isOnboardingComplete = false,
-            keepScreenOn = true,
+            useVolumeButtons = false,
+            leftHandedLayout = false,
         )
     }
 }
