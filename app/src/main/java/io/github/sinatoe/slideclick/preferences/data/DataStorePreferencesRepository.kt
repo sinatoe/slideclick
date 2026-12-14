@@ -3,15 +3,17 @@ package io.github.sinatoe.slideclick.preferences.data
 import android.content.Context
 import androidx.datastore.core.CorruptionException
 import androidx.datastore.core.Serializer
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.dataStore
 import io.github.sinatoe.slideclick.preferences.domain.Preferences
 import io.github.sinatoe.slideclick.preferences.domain.PreferencesRepository
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.take
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.protobuf.ProtoBuf
@@ -43,28 +45,38 @@ private val Context.preferencesDataStore by dataStore(
             )
         }
     },
+    corruptionHandler = ReplaceFileCorruptionHandler {
+        Preferences.Default.toPreferencesProto()
+    },
 )
 
 class DataStorePreferencesRepository(
     private val context: Context,
     coroutineScope: CoroutineScope,
 ) : PreferencesRepository {
-    private val _data = MutableStateFlow(Preferences.Default)
-    override val data: StateFlow<Preferences> = _data.asStateFlow()
+    private val preferences = context.preferencesDataStore.data
+        .map { it.toPreferences() }
+        .shareIn(
+            scope = coroutineScope,
+            started = SharingStarted.Eagerly,
+            replay = 1,
+        )
 
-    private val _isReady = MutableStateFlow(false)
-    override val isReady: StateFlow<Boolean> = _isReady.asStateFlow()
+    override val data: StateFlow<Preferences> = preferences
+        .stateIn(
+            scope = coroutineScope,
+            started = SharingStarted.Eagerly,
+            initialValue = Preferences.Default,
+        )
 
-    init {
-        coroutineScope.launch {
-            context.preferencesDataStore.data
-                .map { it.toPreferences() }
-                .collect { preferences ->
-                    _data.value = preferences
-                    _isReady.value = true
-                }
-        }
-    }
+    override val isReady: StateFlow<Boolean> = preferences
+        .take(1)
+        .map { true }
+        .stateIn(
+            scope = coroutineScope,
+            started = SharingStarted.Eagerly,
+            initialValue = false,
+        )
 
     override suspend fun update(transform: (Preferences) -> Preferences) {
         context.preferencesDataStore.updateData {
