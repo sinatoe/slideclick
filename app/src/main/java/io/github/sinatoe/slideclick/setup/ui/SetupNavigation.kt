@@ -1,7 +1,6 @@
 package io.github.sinatoe.slideclick.setup.ui
 
 import android.Manifest
-import android.bluetooth.BluetoothManager
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.compose.animation.AnimatedContent
@@ -16,7 +15,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntOffset
 import androidx.core.content.ContextCompat
-import androidx.core.content.getSystemService
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sinatoe.slideclick.remote.ui.RemoteNavigation
 import org.koin.androidx.compose.koinViewModel
@@ -30,15 +28,6 @@ private enum class SetupScreen {
 @Composable
 fun SetupNavigation(viewModel: SetupViewModel = koinViewModel()) {
     val context = LocalContext.current
-    val isBluetoothSupported = remember {
-        context.getSystemService<BluetoothManager>()?.adapter != null
-    }
-
-    if (!isBluetoothSupported) {
-        SetupUnsupportedScreen()
-        return
-    }
-
     val isOnboardingComplete by viewModel.isOnboardingComplete.collectAsStateWithLifecycle()
     var isBluetoothPermissionGranted by remember {
         mutableStateOf(
