@@ -1,25 +1,28 @@
+<div align="center">
+
+<img src=".github/assets/icon.svg" alt="" width="112" height="112" />  
+
+<br>
+
 # Slideclick
 
-Turn your Android device into a Bluetooth slide clicker.
+Turn your phone into a presentation remote.
 
-Slideclick acts as a standard Bluetooth HID keyboard to control your presentation slides out of the box. No companion apps or drivers required.
+</div>
+
+Slideclick emulates a standard Bluetooth keyboard to control your slides out of the box. No Wi-Fi,
+companion apps, or drivers required. Includes physical volume button support and a left-handed
+layout.
 
 ## Requirements
 
-- Android 9.0 or higher
-- A host computer with Bluetooth support
+- Android 9 (API 28) or higher
+- Bluetooth support on both your phone and host computer
 
 ## Installation
 
-You can download the APK from the [Releases](https://github.com/sinatoe/slideclick/releases) section.
-
-## Usage
-
-1. **Pair your device:** Go to your computer's standard Bluetooth settings and pair your Android phone.
-2. **Open and control:** Launch Slideclick, grant the requested permissions, and use the on-screen arrows to navigate your presentation.
+Download the latest APK from the [Releases](https://github.com/sinatoe/slideclick/releases) section.
 
 ## License
 
-This project is distributed under the MIT license.
-
-See the [LICENSE](./LICENSE) for more details.
+This project is distributed under the MIT License. See the [LICENSE](LICENSE) for more details.
