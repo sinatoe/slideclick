@@ -2,7 +2,6 @@ package io.github.sinatoe.slideclick.remote.ui
 
 import android.content.pm.PackageManager
 import android.os.Build
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -32,6 +31,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.sinatoe.slideclick.R
 import io.github.sinatoe.slideclick.theme.ui.AppTheme
+
+private object SegmentedShapes {
+    val first: ListItemShapes
+        @Composable get() = ListItemDefaults.segmentedShapes(index = 0, count = 2)
+
+    val last: ListItemShapes
+        @Composable get() = ListItemDefaults.segmentedShapes(index = 1, count = 2)
+}
 
 private const val GithubUrl = "https://github.com/sinatoe/slideclick"
 
@@ -105,91 +112,64 @@ private fun RemoteSettingsScreenContent(
                 .padding(contentPadding)
                 .padding(16.dp),
         ) {
-            SegmentedGroup {
-                item { shapes ->
-                    SegmentedListItem(
+            SegmentedListItem(
+                checked = state.useVolumeButtons,
+                onCheckedChange = { checked ->
+                    onAction(RemoteSettingsAction.SetUseVolumeButtons(checked))
+                },
+                colors = itemColors,
+                shapes = SegmentedShapes.first,
+                content = { Text(text = "Use volume buttons") },
+                supportingContent = { Text(text = "Up for previous, down for next") },
+                trailingContent = {
+                    Switch(
                         checked = state.useVolumeButtons,
-                        onCheckedChange = { checked ->
-                            onAction(RemoteSettingsAction.SetUseVolumeButtons(checked))
-                        },
-                        colors = itemColors,
-                        shapes = shapes,
-                        content = { Text(text = "Use volume buttons") },
-                        supportingContent = { Text(text = "Up for previous, down for next") },
-                        trailingContent = {
-                            Switch(
-                                checked = state.useVolumeButtons,
-                                onCheckedChange = null,
-                            )
-                        },
+                        onCheckedChange = null,
                     )
-                }
+                },
+            )
 
-                item { shapes ->
-                    SegmentedListItem(
+            Spacer(modifier = Modifier.height(ListItemDefaults.SegmentedGap))
+
+            SegmentedListItem(
+                checked = state.leftHandedLayout,
+                onCheckedChange = { checked ->
+                    onAction(RemoteSettingsAction.SetLeftHandedLayout(checked))
+                },
+                colors = itemColors,
+                shapes = SegmentedShapes.last,
+                content = { Text(text = "Left-handed layout") },
+                trailingContent = {
+                    Switch(
                         checked = state.leftHandedLayout,
-                        onCheckedChange = { checked ->
-                            onAction(RemoteSettingsAction.SetLeftHandedLayout(checked))
-                        },
-                        colors = itemColors,
-                        shapes = shapes,
-                        content = { Text(text = "Left-handed layout") },
-                        trailingContent = {
-                            Switch(
-                                checked = state.leftHandedLayout,
-                                onCheckedChange = null,
-                            )
-                        },
+                        onCheckedChange = null,
                     )
-                }
-            }
+                },
+            )
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            SegmentedGroup {
-                item { shapes ->
-                    SegmentedListItem(
-                        onClick = { uriHandler.openUri(GithubUrl) },
-                        colors = itemColors,
-                        shapes = shapes,
-                        content = { Text(text = "View on GitHub") },
-                        trailingContent = {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_open_in_new),
-                                contentDescription = "External link",
-                            )
-                        },
+            SegmentedListItem(
+                onClick = { uriHandler.openUri(GithubUrl) },
+                colors = itemColors,
+                shapes = SegmentedShapes.first,
+                content = { Text(text = "View on GitHub") },
+                trailingContent = {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_open_in_new),
+                        contentDescription = "External link",
                     )
-                }
+                },
+            )
 
-                item { shapes ->
-                    SegmentedListItem(
-                        colors = itemColors,
-                        shapes = shapes,
-                        content = { Text(text = "App version") },
-                        supportingContent = { Text(text = appVersion ?: "Unknown") },
-                    )
-                }
-            }
-        }
-    }
-}
+            Spacer(modifier = Modifier.height(ListItemDefaults.SegmentedGap))
 
-private class SegmentedGroupScope {
-    val items = mutableListOf<@Composable (ListItemShapes) -> Unit>()
-
-    fun item(content: @Composable (ListItemShapes) -> Unit) {
-        items.add(content)
-    }
-}
-
-@Composable
-private fun SegmentedGroup(content: SegmentedGroupScope.() -> Unit) {
-    val scope = SegmentedGroupScope().apply(content)
-
-    Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
-        scope.items.forEachIndexed { index, itemContent ->
-            itemContent(ListItemDefaults.segmentedShapes(index = index, count = scope.items.size))
+            SegmentedListItem(
+                colors = itemColors,
+                shapes = SegmentedShapes.last,
+                content = { Text(text = "App version") },
+                supportingContent = { Text(text = appVersion ?: "Unknown") },
+            )
         }
     }
 }
