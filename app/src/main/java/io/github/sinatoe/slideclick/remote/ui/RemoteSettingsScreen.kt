@@ -27,6 +27,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.sinatoe.slideclick.R
@@ -97,11 +98,12 @@ private fun RemoteSettingsScreenContent(
                     IconButton(onClick = onNavigateBack) {
                         Icon(
                             painter = painterResource(R.drawable.ic_arrow_back),
-                            contentDescription = "Back",
+                            contentDescription =
+                                stringResource(R.string.remote_settings_back_description),
                         )
                     }
                 },
-                title = { Text(text = "Settings") },
+                title = { Text(text = stringResource(R.string.remote_settings_title)) },
             )
         },
     ) { contentPadding ->
@@ -119,8 +121,12 @@ private fun RemoteSettingsScreenContent(
                 },
                 colors = itemColors,
                 shapes = SegmentedShapes.first,
-                content = { Text(text = "Use volume buttons") },
-                supportingContent = { Text(text = "Up for previous, down for next") },
+                content = {
+                    Text(text = stringResource(R.string.remote_settings_volume_buttons_title))
+                },
+                supportingContent = {
+                    Text(text = stringResource(R.string.remote_settings_volume_buttons_subtitle))
+                },
                 trailingContent = {
                     Switch(
                         checked = state.useVolumeButtons,
@@ -138,7 +144,9 @@ private fun RemoteSettingsScreenContent(
                 },
                 colors = itemColors,
                 shapes = SegmentedShapes.last,
-                content = { Text(text = "Left-handed layout") },
+                content = {
+                    Text(text = stringResource(R.string.remote_settings_left_handed_title))
+                },
                 trailingContent = {
                     Switch(
                         checked = state.leftHandedLayout,
@@ -153,11 +161,14 @@ private fun RemoteSettingsScreenContent(
                 onClick = { uriHandler.openUri(GithubUrl) },
                 colors = itemColors,
                 shapes = SegmentedShapes.first,
-                content = { Text(text = "View on GitHub") },
+                content = {
+                    Text(text = stringResource(R.string.remote_settings_github_title))
+                },
                 trailingContent = {
                     Icon(
                         painter = painterResource(R.drawable.ic_open_in_new),
-                        contentDescription = "External link",
+                        contentDescription =
+                            stringResource(R.string.remote_settings_external_link_description),
                     )
                 },
             )
@@ -167,8 +178,13 @@ private fun RemoteSettingsScreenContent(
             SegmentedListItem(
                 colors = itemColors,
                 shapes = SegmentedShapes.last,
-                content = { Text(text = "App version") },
-                supportingContent = { Text(text = appVersion ?: "Unknown") },
+                content = { Text(text = stringResource(R.string.remote_settings_version_title)) },
+                supportingContent = {
+                    Text(
+                        text = appVersion
+                            ?: stringResource(R.string.remote_settings_version_unknown),
+                    )
+                },
             )
         }
     }

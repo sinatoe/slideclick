@@ -117,7 +117,7 @@ class RemoteConnectionService : LifecycleService() {
 
         val channel = NotificationChannel(
             NotificationChannelId,
-            "Connection service",
+            getString(R.string.remote_service_notification_channel_name),
             NotificationManager.IMPORTANCE_LOW,
         )
 
@@ -150,11 +150,15 @@ class RemoteConnectionService : LifecycleService() {
         )
 
         val notification = NotificationCompat.Builder(this, NotificationChannelId)
-            .setContentTitle("Connection service is active")
+            .setContentTitle(getString(R.string.remote_service_notification_title))
             .setSmallIcon(R.drawable.ic_notification_small)
             .setOngoing(true)
             .setContentIntent(contentPendingIntent)
-            .addAction(0, "Stop", stopPendingIntent)
+            .addAction(
+                0,
+                getString(R.string.remote_service_notification_action_stop),
+                stopPendingIntent,
+            )
             .build()
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {

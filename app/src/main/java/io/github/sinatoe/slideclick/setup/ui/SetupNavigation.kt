@@ -43,16 +43,17 @@ fun SetupNavigation(viewModel: SetupViewModel = koinViewModel()) {
         !isBluetoothPermissionGranted -> SetupScreen.Permissions
         else -> SetupScreen.Done
     }
+    val slideDirection = AnimatedContentTransitionScope.SlideDirection.Start
     val slideAnimationSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
 
     AnimatedContent(
         targetState = currentScreen,
         transitionSpec = {
             slideIntoContainer(
-                towards = AnimatedContentTransitionScope.SlideDirection.Left,
+                towards = slideDirection,
                 animationSpec = slideAnimationSpec,
             ) togetherWith slideOutOfContainer(
-                towards = AnimatedContentTransitionScope.SlideDirection.Left,
+                towards = slideDirection,
                 animationSpec = slideAnimationSpec,
             )
         },

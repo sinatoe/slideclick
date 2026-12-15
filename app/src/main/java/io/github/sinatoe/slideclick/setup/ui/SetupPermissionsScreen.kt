@@ -38,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
@@ -142,7 +143,7 @@ private fun SetupPermissionsScreenContent(
             Spacer(modifier = Modifier.height(16.dp))
 
             Text(
-                text = "Allow access",
+                text = stringResource(R.string.setup_permissions_title),
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.headlineMedium,
             )
@@ -150,13 +151,13 @@ private fun SetupPermissionsScreenContent(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = buildString {
-                    append("Nearby devices permission is needed to use Bluetooth.")
-
+                text = stringResource(
                     if (requestsNotifications) {
-                        append(" Notifications are optional.")
-                    }
-                },
+                        R.string.setup_permissions_description_bluetooth_and_notifications
+                    } else {
+                        R.string.setup_permissions_description_bluetooth_only
+                    },
+                ),
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -170,7 +171,7 @@ private fun SetupPermissionsScreenContent(
                 onClick = onRequestGrant,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text(text = "Grant")
+                Text(text = stringResource(R.string.setup_permissions_action_grant))
             }
         }
     }
@@ -183,11 +184,11 @@ private fun PermissionDeniedDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismissRequest,
-        title = { Text(text = "Permission denied") },
-        text = { Text(text = "Allow Nearby devices in settings to continue.") },
+        title = { Text(text = stringResource(R.string.setup_permissions_denied_dialog_title)) },
+        text = { Text(text = stringResource(R.string.setup_permissions_denied_dialog_message)) },
         dismissButton = {
             TextButton(onClick = onDismissRequest) {
-                Text(text = "Cancel")
+                Text(text = stringResource(R.string.setup_permissions_denied_dialog_cancel))
             }
         },
         confirmButton = {
@@ -197,7 +198,7 @@ private fun PermissionDeniedDialog(
                     onDismissRequest()
                 },
             ) {
-                Text(text = "Open settings")
+                Text(text = stringResource(R.string.setup_permissions_denied_dialog_open_settings))
             }
         },
     )

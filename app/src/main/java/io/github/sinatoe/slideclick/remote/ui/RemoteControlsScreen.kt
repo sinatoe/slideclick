@@ -39,6 +39,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
@@ -109,12 +110,13 @@ fun RemoteControlsScreen(
         ),
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text(text = "Slideclick") },
+                title = { Text(text = stringResource(R.string.remote_controls_title)) },
                 actions = {
                     IconButton(onClick = onNavigateToSettings) {
                         Icon(
                             painter = painterResource(R.drawable.ic_settings),
-                            contentDescription = "Settings",
+                            contentDescription =
+                                stringResource(R.string.remote_controls_settings_description),
                         )
                     }
                 },
@@ -148,7 +150,8 @@ fun RemoteControlsScreen(
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_mode_off_on),
-                    contentDescription = "Remote connection",
+                    contentDescription =
+                        stringResource(R.string.remote_controls_toggle_connection_description),
                     modifier = Modifier.size(IconButtonDefaults.mediumIconSize),
                 )
             }
@@ -157,10 +160,24 @@ fun RemoteControlsScreen(
 
             Text(
                 text = when (val status = state.status) {
-                    RemoteStatus.Off -> "Remote is off"
-                    RemoteStatus.Waiting -> "Waiting for a device"
-                    is RemoteStatus.Connected if (status.deviceName == null) -> "Connected"
-                    is RemoteStatus.Connected -> "Connected to ${status.deviceName}"
+                    RemoteStatus.Off -> {
+                        stringResource(R.string.remote_controls_status_off_title)
+                    }
+
+                    RemoteStatus.Waiting -> {
+                        stringResource(R.string.remote_controls_status_waiting_title)
+                    }
+
+                    is RemoteStatus.Connected if (status.deviceName != null) -> {
+                        stringResource(
+                            R.string.remote_controls_status_connected_to_title,
+                            status.deviceName,
+                        )
+                    }
+
+                    is RemoteStatus.Connected -> {
+                        stringResource(R.string.remote_controls_status_connected_title)
+                    }
                 },
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.titleMedium,
@@ -169,11 +186,15 @@ fun RemoteControlsScreen(
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
-                text = when (state.status) {
-                    RemoteStatus.Off -> "Start when you’re ready to connect"
-                    RemoteStatus.Waiting -> "Connect via Bluetooth with your computer"
-                    is RemoteStatus.Connected -> "Remote input is active"
-                },
+                text = stringResource(
+                    when (state.status) {
+                        RemoteStatus.Off -> R.string.remote_controls_status_off_subtitle
+                        RemoteStatus.Waiting -> R.string.remote_controls_status_waiting_subtitle
+                        is RemoteStatus.Connected -> {
+                            R.string.remote_controls_status_connected_subtitle
+                        }
+                    },
+                ),
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -208,7 +229,8 @@ fun RemoteControlsScreen(
                     ) {
                         Icon(
                             painter = painterResource(R.drawable.ic_chevron_left),
-                            contentDescription = "Previous slide",
+                            contentDescription =
+                                stringResource(R.string.remote_controls_previous_slide_description),
                             modifier = Modifier.size(IconButtonDefaults.extraLargeIconSize),
                         )
                     }
@@ -232,7 +254,8 @@ fun RemoteControlsScreen(
                     ) {
                         Icon(
                             painter = painterResource(R.drawable.ic_chevron_right),
-                            contentDescription = "Next slide",
+                            contentDescription =
+                                stringResource(R.string.remote_controls_next_slide_description),
                             modifier = Modifier.size(IconButtonDefaults.extraLargeIconSize),
                         )
                     }

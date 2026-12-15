@@ -1,4 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Slideclick</string>
+    <string name="app_name" translatable="false">Slideclick</string>
+
+    <string name="remote_controls_title" translatable="false">Slideclick</string>
+    <string name="remote_controls_settings_description">Settings</string>
+    <string name="remote_controls_toggle_connection_description">Remote connection</string>
+    <string name="remote_controls_status_off_title">Remote is off</string>
+    <string name="remote_controls_status_waiting_title">Waiting for a device</string>
+    <string name="remote_controls_status_connected_to_title">Connected to %1$s</string>
+    <string name="remote_controls_status_connected_title">Connected</string>
+    <string name="remote_controls_status_off_subtitle">Start when you\'re ready to connect</string>
+    <string name="remote_controls_status_waiting_subtitle">Connect via Bluetooth with your computer</string>
+    <string name="remote_controls_status_connected_subtitle">Remote input is active</string>
+    <string name="remote_controls_previous_slide_description">Previous slide</string>
+    <string name="remote_controls_next_slide_description">Next slide</string>
+
+    <string name="remote_service_notification_channel_name">Connection service</string>
+    <string name="remote_service_notification_title">Connection service is active</string>
+    <string name="remote_service_notification_action_stop">Stop</string>
+
+    <string name="remote_settings_back_description">Back</string>
+    <string name="remote_settings_title">Settings</string>
+    <string name="remote_settings_volume_buttons_title">Use volume buttons</string>
+    <string name="remote_settings_volume_buttons_subtitle">Up for previous, down for next</string>
+    <string name="remote_settings_left_handed_title">Left-handed layout</string>
+    <string name="remote_settings_github_title">View on GitHub</string>
+    <string name="remote_settings_external_link_description">External link</string>
+    <string name="remote_settings_version_title">App version</string>
+    <string name="remote_settings_version_unknown">Unknown</string>
+
+    <string name="setup_onboarding_title">Welcome to Slideclick</string>
+    <string name="setup_onboarding_subtitle">Turn your phone into a presentation remote.</string>
+    <string name="setup_onboarding_feature_bluetooth_title">Connects via Bluetooth</string>
+    <string name="setup_onboarding_feature_bluetooth_description">Skip the Wi-Fi setup and present reliably in any room.</string>
+    <string name="setup_onboarding_feature_no_install_title">Nothing to install on your computer</string>
+    <string name="setup_onboarding_feature_no_install_description">Emulates a standard keyboard, so you don\'t need a companion app.</string>
+    <string name="setup_onboarding_action_continue">Continue</string>
+
+    <string name="setup_permissions_title">Allow access</string>
+    <string name="setup_permissions_description_bluetooth_and_notifications">Nearby devices permission is needed to use Bluetooth. Notifications are optional.</string>
+    <string name="setup_permissions_description_bluetooth_only">Nearby devices permission is needed to use Bluetooth.</string>
+    <string name="setup_permissions_action_grant">Grant</string>
+    <string name="setup_permissions_denied_dialog_title">Permission denied</string>
+    <string name="setup_permissions_denied_dialog_message">Allow Nearby devices in settings to continue.</string>
+    <string name="setup_permissions_denied_dialog_cancel">Cancel</string>
+    <string name="setup_permissions_denied_dialog_open_settings">Open settings</string>
 </resources>

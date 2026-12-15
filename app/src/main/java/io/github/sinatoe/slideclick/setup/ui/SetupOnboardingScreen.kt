@@ -1,6 +1,7 @@
 package io.github.sinatoe.slideclick.setup.ui
 
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -45,7 +47,7 @@ fun SetupOnboardingScreen(onContinue: () -> Unit) {
             Spacer(modifier = Modifier.weight(1f))
 
             Text(
-                text = "Welcome to Slideclick",
+                text = stringResource(R.string.setup_onboarding_title),
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.headlineMedium,
             )
@@ -53,7 +55,7 @@ fun SetupOnboardingScreen(onContinue: () -> Unit) {
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "Turn your phone into a presentation remote.",
+                text = stringResource(R.string.setup_onboarding_subtitle),
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -63,16 +65,16 @@ fun SetupOnboardingScreen(onContinue: () -> Unit) {
 
             OnboardingFeatureRow(
                 iconId = R.drawable.ic_bluetooth,
-                title = "Connects via Bluetooth",
-                description = "Skip the Wi-Fi setup and present reliably in any room.",
+                titleId = R.string.setup_onboarding_feature_bluetooth_title,
+                descriptionId = R.string.setup_onboarding_feature_bluetooth_description,
             )
 
             Spacer(modifier = Modifier.height(16.dp))
 
             OnboardingFeatureRow(
                 iconId = R.drawable.ic_file_download_off,
-                title = "Nothing to install on your computer",
-                description = "Emulates a standard keyboard, so you don’t need a companion app.",
+                titleId = R.string.setup_onboarding_feature_no_install_title,
+                descriptionId = R.string.setup_onboarding_feature_no_install_description,
             )
 
             Spacer(modifier = Modifier.weight(1f))
@@ -83,7 +85,7 @@ fun SetupOnboardingScreen(onContinue: () -> Unit) {
                 onClick = onContinue,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text(text = "Continue")
+                Text(text = stringResource(R.string.setup_onboarding_action_continue))
             }
         }
     }
@@ -93,8 +95,8 @@ fun SetupOnboardingScreen(onContinue: () -> Unit) {
 @Composable
 private fun OnboardingFeatureRow(
     @DrawableRes iconId: Int,
-    title: String,
-    description: String,
+    @StringRes titleId: Int,
+    @StringRes descriptionId: Int,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -117,14 +119,14 @@ private fun OnboardingFeatureRow(
 
         Column {
             Text(
-                text = title,
+                text = stringResource(titleId),
                 style = MaterialTheme.typography.titleMedium,
             )
 
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
-                text = description,
+                text = stringResource(descriptionId),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

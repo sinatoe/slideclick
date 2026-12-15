@@ -34,9 +34,9 @@ fun RemoteNavigation(viewModel: RemoteViewModel = koinViewModel()) {
         targetState = currentScreen,
         transitionSpec = {
             val slideDirection = if (targetState == RemoteScreen.Settings) {
-                AnimatedContentTransitionScope.SlideDirection.Left
+                AnimatedContentTransitionScope.SlideDirection.Start
             } else {
-                AnimatedContentTransitionScope.SlideDirection.Right
+                AnimatedContentTransitionScope.SlideDirection.End
             }
 
             slideIntoContainer(
