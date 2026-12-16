@@ -16,7 +16,8 @@ layout.
 
 ## Requirements
 
-- Android 9 (API 28) or higher
+- Android 9 (API 28) or higher (tested on Google Pixel; mileage may vary if your OEM likes
+  "optimizing" stock Android)
 - Bluetooth support on both your phone and host computer
 
 ## Installation
