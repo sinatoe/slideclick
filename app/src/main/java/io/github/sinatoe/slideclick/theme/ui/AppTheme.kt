@@ -1,20 +1,21 @@
 package io.github.sinatoe.slideclick.theme.ui
 
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MotionScheme
+import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import com.materialkolor.PaletteStyle
 import com.materialkolor.material3.rememberDynamicColorScheme
+
+private val ThemeSeedColor = Color(0xFF0EA5E9)
 
 @Composable
 fun AppTheme(content: @Composable () -> Unit) {
-    MaterialTheme(
+    MaterialExpressiveTheme(
         colorScheme = rememberDynamicColorScheme(
-            seedColor = Color(0xFF0EA5E9),
+            seedColor = ThemeSeedColor,
             isDark = true,
-            isAmoled = true,
+            style = PaletteStyle.Vibrant,
         ),
-        motionScheme = MotionScheme.expressive(),
         content = content,
     )
 }

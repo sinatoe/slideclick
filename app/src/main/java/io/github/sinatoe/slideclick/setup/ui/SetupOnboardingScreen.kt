@@ -3,18 +3,21 @@ package io.github.sinatoe.slideclick.setup.ui
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
@@ -43,9 +46,8 @@ fun SetupOnboardingScreen(onContinue: () -> Unit) {
                 .padding(contentPadding)
                 .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
         ) {
-            Spacer(modifier = Modifier.weight(1f))
-
             Text(
                 text = stringResource(R.string.setup_onboarding_title),
                 textAlign = TextAlign.Center,
@@ -77,15 +79,19 @@ fun SetupOnboardingScreen(onContinue: () -> Unit) {
                 descriptionId = R.string.setup_onboarding_feature_no_install_description,
             )
 
-            Spacer(modifier = Modifier.weight(1f))
-
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(48.dp))
 
             Button(
                 onClick = onContinue,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.heightIn(min = ButtonDefaults.MediumContainerHeight),
+                contentPadding = ButtonDefaults.MediumContentPadding,
+                shapes = ButtonDefaults.shapesFor(ButtonDefaults.MediumContainerHeight),
             ) {
-                Text(text = stringResource(R.string.setup_onboarding_action_continue))
+                Text(
+                    text = stringResource(R.string.setup_onboarding_action_continue),
+                    textAlign = TextAlign.Center,
+                    style = ButtonDefaults.textStyleFor(ButtonDefaults.MediumContainerHeight),
+                )
             }
         }
     }

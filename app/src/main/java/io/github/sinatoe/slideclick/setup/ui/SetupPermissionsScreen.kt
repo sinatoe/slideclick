@@ -9,17 +9,19 @@ import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
@@ -124,9 +126,8 @@ private fun SetupPermissionsScreenContent(
                 .padding(contentPadding)
                 .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
         ) {
-            Spacer(modifier = Modifier.weight(1f))
-
             Icon(
                 painter = painterResource(R.drawable.ic_security),
                 contentDescription = null,
@@ -163,15 +164,19 @@ private fun SetupPermissionsScreenContent(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            Spacer(modifier = Modifier.weight(1f))
-
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(32.dp))
 
             Button(
                 onClick = onRequestGrant,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.heightIn(min = ButtonDefaults.MediumContainerHeight),
+                contentPadding = ButtonDefaults.MediumContentPadding,
+                shapes = ButtonDefaults.shapesFor(ButtonDefaults.MediumContainerHeight),
             ) {
-                Text(text = stringResource(R.string.setup_permissions_action_grant))
+                Text(
+                    text = stringResource(R.string.setup_permissions_action_grant),
+                    textAlign = TextAlign.Center,
+                    style = ButtonDefaults.textStyleFor(ButtonDefaults.MediumContainerHeight),
+                )
             }
         }
     }
@@ -187,7 +192,10 @@ private fun PermissionDeniedDialog(
         title = { Text(text = stringResource(R.string.setup_permissions_denied_dialog_title)) },
         text = { Text(text = stringResource(R.string.setup_permissions_denied_dialog_message)) },
         dismissButton = {
-            TextButton(onClick = onDismissRequest) {
+            TextButton(
+                onClick = onDismissRequest,
+                shapes = ButtonDefaults.shapes(),
+            ) {
                 Text(text = stringResource(R.string.setup_permissions_denied_dialog_cancel))
             }
         },
@@ -197,6 +205,7 @@ private fun PermissionDeniedDialog(
                     onOpenSettings()
                     onDismissRequest()
                 },
+                shapes = ButtonDefaults.shapes(),
             ) {
                 Text(text = stringResource(R.string.setup_permissions_denied_dialog_open_settings))
             }

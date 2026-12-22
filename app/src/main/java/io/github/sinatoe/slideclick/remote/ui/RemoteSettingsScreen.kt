@@ -11,8 +11,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedListItem
@@ -32,14 +32,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.sinatoe.slideclick.R
 import io.github.sinatoe.slideclick.theme.ui.AppTheme
-
-private object SegmentedShapes {
-    val first: ListItemShapes
-        @Composable get() = ListItemDefaults.segmentedShapes(index = 0, count = 2)
-
-    val last: ListItemShapes
-        @Composable get() = ListItemDefaults.segmentedShapes(index = 1, count = 2)
-}
 
 private const val GithubUrl = "https://github.com/sinatoe/slideclick"
 
@@ -95,7 +87,10 @@ private fun RemoteSettingsScreenContent(
             TopAppBar(
                 scrollBehavior = topAppBarScrollBehavior,
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
+                    IconButton(
+                        onClick = onNavigateBack,
+                        shapes = IconButtonDefaults.shapes(),
+                    ) {
                         Icon(
                             painter = painterResource(R.drawable.ic_arrow_back),
                             contentDescription =
@@ -120,7 +115,7 @@ private fun RemoteSettingsScreenContent(
                     onAction(RemoteSettingsAction.SetUseVolumeButtons(checked))
                 },
                 colors = itemColors,
-                shapes = SegmentedShapes.first,
+                shapes = ListItemDefaults.segmentedShapes(index = 0, count = 2),
                 content = {
                     Text(text = stringResource(R.string.remote_settings_volume_buttons_title))
                 },
@@ -143,7 +138,7 @@ private fun RemoteSettingsScreenContent(
                     onAction(RemoteSettingsAction.SetLeftHandedLayout(checked))
                 },
                 colors = itemColors,
-                shapes = SegmentedShapes.last,
+                shapes = ListItemDefaults.segmentedShapes(index = 1, count = 2),
                 content = {
                     Text(text = stringResource(R.string.remote_settings_left_handed_title))
                 },
@@ -160,7 +155,7 @@ private fun RemoteSettingsScreenContent(
             SegmentedListItem(
                 onClick = { uriHandler.openUri(GithubUrl) },
                 colors = itemColors,
-                shapes = SegmentedShapes.first,
+                shapes = ListItemDefaults.segmentedShapes(index = 0, count = 2),
                 content = {
                     Text(text = stringResource(R.string.remote_settings_github_title))
                 },
@@ -177,7 +172,7 @@ private fun RemoteSettingsScreenContent(
 
             SegmentedListItem(
                 colors = itemColors,
-                shapes = SegmentedShapes.last,
+                shapes = ListItemDefaults.segmentedShapes(index = 1, count = 2),
                 content = { Text(text = stringResource(R.string.remote_settings_version_title)) },
                 supportingContent = {
                     Text(
