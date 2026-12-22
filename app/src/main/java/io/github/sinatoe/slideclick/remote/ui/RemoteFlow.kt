@@ -20,7 +20,7 @@ private enum class RemoteScreen {
 }
 
 @Composable
-fun RemoteNavigation(viewModel: RemoteViewModel = koinViewModel()) {
+fun RemoteFlow(viewModel: RemoteViewModel = koinViewModel()) {
     val controlsState by viewModel.controlsState.collectAsStateWithLifecycle()
     val settingsState by viewModel.settingsState.collectAsStateWithLifecycle()
     var currentScreen by rememberSaveable { mutableStateOf(RemoteScreen.Controls) }

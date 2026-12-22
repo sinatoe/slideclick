@@ -16,7 +16,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntOffset
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.sinatoe.slideclick.remote.ui.RemoteNavigation
 import org.koin.androidx.compose.koinViewModel
 
 private enum class SetupScreen {
@@ -26,7 +25,10 @@ private enum class SetupScreen {
 }
 
 @Composable
-fun SetupNavigation(viewModel: SetupViewModel = koinViewModel()) {
+fun SetupFlow(
+    viewModel: SetupViewModel = koinViewModel(),
+    content: @Composable () -> Unit,
+) {
     val context = LocalContext.current
     val isOnboardingComplete by viewModel.isOnboardingComplete.collectAsStateWithLifecycle()
     var isBluetoothPermissionGranted by remember {
@@ -70,7 +72,7 @@ fun SetupNavigation(viewModel: SetupViewModel = koinViewModel()) {
             }
 
             SetupScreen.Done -> {
-                RemoteNavigation()
+                content()
             }
         }
     }
