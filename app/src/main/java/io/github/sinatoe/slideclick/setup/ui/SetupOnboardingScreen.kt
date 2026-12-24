@@ -51,7 +51,7 @@ fun SetupOnboardingScreen(onContinue: () -> Unit) {
             Text(
                 text = stringResource(R.string.setup_onboarding_title),
                 textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.headlineMedium,
+                style = MaterialTheme.typography.headlineMediumEmphasized,
             )
 
             Spacer(modifier = Modifier.height(8.dp))

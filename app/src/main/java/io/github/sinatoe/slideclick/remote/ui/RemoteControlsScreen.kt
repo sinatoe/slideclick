@@ -153,7 +153,7 @@ fun RemoteControlsScreen(
                 },
                 modifier = Modifier.size(IconButtonDefaults.mediumContainerSize()),
                 colors = IconButtonDefaults.filledIconToggleButtonColors(
-                    checkedContainerColor = MaterialTheme.colorScheme.tertiary,
+                    checkedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
                 ),
                 shapes = IconButtonDefaults.toggleableShapes(
                     shape = IconButtonDefaults.mediumRoundShape,

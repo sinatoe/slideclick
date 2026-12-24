@@ -146,7 +146,7 @@ private fun SetupPermissionsScreenContent(
             Text(
                 text = stringResource(R.string.setup_permissions_title),
                 textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.headlineMedium,
+                style = MaterialTheme.typography.headlineMediumEmphasized,
             )
 
             Spacer(modifier = Modifier.height(8.dp))
